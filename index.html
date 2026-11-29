@@ -584,6 +584,12 @@ const catalog = [
     img: 'images/cat-disposable.webp',
     models: [
       {
+        id: 'elfbc45k',
+        name: 'Elf Bar BC 45k',
+        img: 'images/model-bc45k.webp',
+        flavors: ['Blackberry Lemonade','Blackcurrant Grape','Blue Razz Ice','Cherry Peach Soda','Double Mint','Grapefruit Green Tea','Kiwi Pineapple Peach','Lemon Lime','Pear Soda','Pomegranate Burst','Pomegranate Raspberry Lime','Red Raspberry Strawberry','Sour Apple Kiwi','Strawberry Grapefruit','Watermelon Ice']
+      },
+      {
         id: 'elfd3',
         name: 'Elf Bar D3 25k',
         img: 'images/model-d3.webp',
@@ -591,22 +597,16 @@ const catalog = [
         flavors: ['Alpine mint','Apple peach','Blackberry cranberry','Blackberry pomegrn cherry','Blue razz ice','Blueberry ice','Blueberry raspberry','Double apple','Grape cherry','Grape ice','Grape mint','Kiwi passion fruit guava','Kiwi pineapple ice','Lemon lime','Mango peach watermelon','Peach berry','Peach ice','Pineapple mango ice','Strawb raspberry cherry','Strawberry grape','Strawberry ice','Strawberry watermelon','Vmt','Watermelon bubblegum','Watermelon ice','Watermelon lemon']
       },
       {
-        id: 'elfmoon',
-        name: 'Elf Bar Moon 40K',
-        img: 'images/model-moon.webp',
-        flavors: ['Blue razz ice','Cherry Watermelon','Grape Ice','Grape Raspberry','Kiwi passion fruit guava','Lemon lime','Lime Cola','Mango Peach Watermelon','Miami mint','Peach ice','Pomegranate Burst','Watermelon Ice']
+        id: 'dojo',
+        name: 'Vaporesso Dojo Sphere 40k',
+        img: 'images/model-dojo.webp',
+        flavors: ['Blue Razz Ice','Blueberry Watermelon','Fcuking Fab','Frozen Banana','Georgia Peach','Hawaii Dream','Juicy Grape','Miami Mint','Pink Lemonade','Sour Gush','Strawberry banana','Strawberry Ice','Watermelon Ice','White Gummy']
       },
       {
         id: 'lushking',
         name: 'Lush King 40k',
         img: 'images/model-lush.webp',
         flavors: ['Black Currant Pineapple','Black Grape Ice','Blue Razz Ice','Cactus Lime','Cherry Burst','Cucumber Lime','Milky Oolong','Mountain Mint','Pomegranate Burst','Sour Apple ice','Sour Pineapple Ice','Sour Strawberry Dragonfruit','Starfruit Grape','Tropical Mango','Watermelon ice']
-      },
-      {
-        id: 'elfbc45k',
-        name: 'Elf Bar BC 45k',
-        img: 'images/model-bc45k.webp',
-        flavors: ['Blackberry Lemonade','Blackcurrant Grape','Blue Razz Ice','Cherry Peach Soda','Double Mint','Grapefruit Green Tea','Kiwi Pineapple Peach','Lemon Lime','Pear Soda','Pomegranate Burst','Pomegranate Raspberry Lime','Red Raspberry Strawberry','Sour Apple Kiwi','Strawberry Grapefruit','Watermelon Ice']
       },
       {
         id: 'maskking',
@@ -616,10 +616,10 @@ const catalog = [
         flavors: ['Alaska Ice','Banana Taffy Freeze','Black Ice Dragonfruit','Blue Razz Ice','Cheesecake','Frozen Pina Colada','Fruity Cool Strawberry','Grape Slush','Juicy Peach Ice','Mexico Mango','Miami Mint','Omg B Burst','Sour Apple Ice','Sour Triple Berry','Strawberry B-Burst','Strawberry Watermelon','Triple Cherry','Watermelon Ice','White Gummy Ice','Wild Cherry Slush','Zesty Grapefruit']
       },
       {
-        id: 'dojo',
-        name: 'Vaporesso Dojo Sphere 40k',
-        img: 'images/model-dojo.webp',
-        flavors: ['Blue Razz Ice','Blueberry Watermelon','Fcuking Fab','Frozen Banana','Georgia Peach','Hawaii Dream','Juicy Grape','Miami Mint','Pink Lemonade','Sour Gush','Strawberry banana','Strawberry Ice','Watermelon Ice','White Gummy']
+        id: 'elfmoon',
+        name: 'Elf Bar Moon 40K',
+        img: 'images/model-moon.webp',
+        flavors: ['Blue razz ice','Cherry Watermelon','Grape Ice','Grape Raspberry','Kiwi passion fruit guava','Lemon lime','Lime Cola','Mango Peach Watermelon','Miami mint','Peach ice','Pomegranate Burst','Watermelon Ice']
       }
     ]
   },
@@ -709,8 +709,6 @@ function tiersOf(catId, m) {
   const below = s.below || Infinity;
   return base.map(([q,p]) => q >= below ? [q,p] : [q, Math.max(0, s.percent ? Math.round(p*(1-s.percent/100)) : p-(s.off||0))]);
 }
-const modelMax = (cat, m) => { const x = baseTiersOf(cat.id, m); return x.length ? x[0][1] : 0; };
-catalog.forEach(cat => { cat.models = cat.models.map((m,i)=>({m,i})).sort((a,b)=>(modelMax(cat,b.m)-modelMax(cat,a.m))||(a.i-b.i)).map(x=>x.m); });
 const findModel = id => { for (const c of catalog) { const m = c.models.find(x => x.id === id); if (m) return { cat: c, m }; } return null; };
 function priceText(cat, m) {
   const tt = tiersOf(cat.id, m); if (!tt.length) return '';
@@ -1023,7 +1021,7 @@ function onRoute() {
 // ---------- модалка ----------
 function showTgConfirm(href) { const m = document.getElementById('modal'); m.innerHTML = `<div class="dlg card"><p style="color:var(--text);margin:6px 0 18px;font-size:17px;font-weight:600">${t('tg_q')}</p><a class="btn p lg" href="${esc(href)}" target="_blank" rel="noopener" data-act="tgyes" style="width:100%">${t('tg_yes')}</a><a class="btn ghost lg" data-act="mclose" role="button" tabindex="0" style="width:100%;margin-top:10px">${t('tg_no')}</a></div>`; m.className = 'ov'; }
 function showModal(msg) { const m = document.getElementById('modal'); m.innerHTML = `<div class="dlg card"><p style="color:var(--text);margin:6px 0 18px;font-size:16px">${msg}</p><a class="btn p lg" data-act="mclose">${t('ok')}</a></div>`; m.className = 'ov'; }
-function showMgrWarn(href) { const m = document.getElementById('modal'); const step = (n,txt,warn) => `<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:30px;height:30px;border-radius:50%;background:${warn ? '#d64545' : 'var(--mt)'};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px">${n}</div><div style="padding-top:4px;font-size:14.5px;line-height:1.4;${warn ? 'color:#d64545;font-weight:600' : ''}">${txt}</div></div>`; const div = `<div style="margin-left:14px;width:2px;height:18px;background:var(--line)"></div>`; m.innerHTML = `<div class="dlg card" style="position:relative"><div data-act="mclose" role="button" tabindex="0" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--mut);cursor:pointer">&times;</div><h3 style="margin:4px 0 16px;font-size:20px;text-align:center">${t('mw_h')}</h3><div style="display:flex;flex-direction:column;gap:0">${step(1, t('mw_step1'))}${div}${step(2, t('mw_step2'))}${div}${step(3, `${t('mw_step3')} <b>@${esc(MANAGER_USERNAME)}</b>`)}${div}${step(4, t('mw_step4'), true)}</div><a class="btn big wide" href="${esc(href)}" target="_blank" rel="noopener" data-act="mwgo" style="margin-top:20px">${t('write_manager')}</a><a class="btn ghost wide" href="https://telegram.org/apps" target="_blank" rel="noopener" style="margin-top:10px">${t('mw_dl')}</a></div>`; m.className = 'ov'; }
+function showMgrWarn(href) { const m = document.getElementById('modal'); const step = (n,txt,warn) => `<div style="display:flex;gap:12px;align-items:flex-start;text-align:left"><div style="flex:none;width:30px;height:30px;border-radius:50%;background:${warn ? '#d64545' : 'var(--mt)'};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px">${n}</div><div style="padding-top:4px;font-size:14.5px;line-height:1.4;text-align:left;${warn ? 'color:#d64545;font-weight:600' : ''}">${txt}</div></div>`; const div = `<div style="margin-left:14px;width:2px;height:18px;background:var(--line)"></div>`; m.innerHTML = `<div class="dlg card" style="position:relative"><div data-act="mclose" role="button" tabindex="0" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--mut);cursor:pointer">&times;</div><h3 style="margin:4px 0 16px;font-size:20px;text-align:center">${t('mw_h')}</h3><div style="display:flex;flex-direction:column;gap:0">${step(1, t('mw_step1'))}${div}${step(2, t('mw_step2'))}${div}${step(3, `${t('mw_step3')} <b>@${esc(MANAGER_USERNAME)}</b>`)}${div}${step(4, t('mw_step4'), true)}</div><a class="btn big wide" href="${esc(href)}" target="_blank" rel="noopener" data-act="mwgo" style="margin-top:20px">${t('write_manager')}</a><a class="btn ghost wide" href="https://telegram.org/apps" target="_blank" rel="noopener" style="margin-top:10px">${t('mw_dl')}</a></div>`; m.className = 'ov'; }
 const closeModal = () => { document.getElementById('modal').className = 'ov hidden'; };
 // ---------- возраст и язык ----------
 function showGate() {
