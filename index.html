@@ -42,8 +42,9 @@ h1{font-size:clamp(30px,4.6vw,58px);line-height:1.04;font-weight:800;letter-spac
 .hban .sl{border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 .hban{position:relative}
 .hban .sl{display:grid;touch-action:pan-y}
-.hban .sl img{grid-area:1/1;transform:translateX(100%);transition:transform .7s cubic-bezier(.65,0,.35,1);pointer-events:none;will-change:transform}
+.hban .sl img{grid-area:1/1;transform:translateX(100%);transition:transform .7s cubic-bezier(.65,0,.35,1)!important;pointer-events:none;will-change:transform}
 .hban .sl img.on{transform:none}
+.hban .sl img.nt{transition:none!important}
 .hban .dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
 .hban .dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.3);cursor:pointer;transition:all .25s}
 .hban .dots button.on{background:#a78bfa;width:22px;border-radius:5px}
@@ -1006,7 +1007,7 @@ const BANNERS = [
   { src: 'images/banner-lostmary.webp', alt: 'Nowość LOST MARY — 32 smaki, 30 ml, 5%' },
   { src: 'images/banner-elfliq.webp', alt: 'Dostawa Elfliq — ponad 50 smaków, 5%, 30 ml' }
 ];
-const BANNER_MS = 3000; // czas jednego banera, ms
+const BANNER_MS = 6000; // czas jednego banera, ms
 let bannerIdx = 0, bannerHold = 0;
 function heroBanner() {
   if (bannerIdx >= BANNERS.length) bannerIdx = 0;
@@ -1022,9 +1023,16 @@ function bannerShow(i, dir) {
   bannerLast = Date.now();
   const d = dir || (to > from ? 1 : -1);
   const imgs = box.querySelectorAll('.sl img'), inc = imgs[to], out = imgs[from];
-  imgs.forEach((el, k) => { if (k !== from && k !== to) { el.style.transition = 'none'; el.style.transform = 'translateX(100%)'; } });
-  inc.style.transition = 'none'; inc.style.transform = `translateX(${d * 100}%)`; void inc.offsetWidth;
-  inc.style.transition = ''; out.style.transition = '';
+  // krok 1: bez animacji ustawiamy pozycje startowe (nowy baner czeka z boku)
+  imgs.forEach((el, k) => {
+    el.classList.add('nt'); el.classList.remove('on');
+    if (k === to) el.style.transform = `translateX(${d * 100}%)`;
+    else if (k === from) el.style.transform = 'translateX(0)';
+    else el.style.transform = 'translateX(100%)';
+  });
+  void inc.offsetWidth;
+  // krok 2: włączamy animację i przesuwamy
+  imgs.forEach(el => el.classList.remove('nt'));
   inc.style.transform = 'translateX(0)'; out.style.transform = `translateX(${-d * 100}%)`;
   bannerIdx = to;
   box.querySelectorAll('.dots button').forEach((el, k) => el.classList.toggle('on', k === to));
