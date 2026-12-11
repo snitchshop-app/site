@@ -998,10 +998,13 @@ function infoPage() { return `<div class="wrap pg"><h1>${t('info_h')}</h1><div c
 const notFound = () => `<div class="wrap"><div class="center"><h1>404</h1><a class="btn big" href="#/">${t('home')}</a></div></div>`;
 // ---------- отрисовка ----------
 // Баннеры главной: чтобы добавить новый, положите файл в images/ и допишите имя в список
+// Banery na stronie głównej. Aby dodać nowy: wgraj plik do images/ (proporcje 746:400)
+// i dopisz linię poniżej. Banery zmieniają się po kolei, kropki pojawiają się automatycznie.
 const BANNERS = [
-  { src: 'images/banner-elfliq.webp', alt: 'Dostawa Elfliq — ponad 50 smaków, 5%, 30 ml' }
+  { src: 'images/banner-elfliq.webp', alt: 'Dostawa Elfliq — ponad 50 smaków, 5%, 30 ml' },
+  { src: 'images/banner-lostmary.webp', alt: 'Nowość LOST MARY — 32 smaki, 30 ml, 5%' }
 ];
-const BANNER_MS = 5000;
+const BANNER_MS = 3000; // czas jednego banera, ms
 let bannerIdx = 0, bannerHold = 0;
 function heroBanner() {
   if (bannerIdx >= BANNERS.length) bannerIdx = 0;
