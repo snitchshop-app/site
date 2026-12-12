@@ -204,6 +204,10 @@ src="https://www.facebook.com/tr?id=1133848199634230&ev=PageView&noscript=1"
 <script>
 // ===== Snitch Shop — сайт (отдельный от мини-приложения) =====
 const MANAGER_USERNAME = 'SnitchShopManager';
+// WhatsApp для связи с клиентом. Номер в международном формате без + и пробелов. Пустой номер — кнопка WhatsApp нигде не показывается.
+const WHATSAPP_NUMBER = '48796269304';
+const waDigits = String(WHATSAPP_NUMBER).replace(/\D/g, '');
+const waLink = (text) => waDigits.length >= 9 ? `https://wa.me/${waDigits}?text=${encodeURIComponent(text)}` : '';
 const PROXY_URL = 'https://snitchshop-proxy.snitch-api.workers.dev';
 const BOT_USERNAME = 'snitchshop_pl_bot';   // впишем юзернейм нового бота — появится кнопка «Открыть в Telegram»
 const IS_DRAFT = /\/test\//.test(location.pathname) || location.protocol === 'file:';  // в черновике статистику не пишем
@@ -232,12 +236,12 @@ const T = {
   search:'Szukaj smaku', sale:'Promocja', out:'Wyprzedane', smart:'Smart Cena', pcs:'szt.', per_pcs:'zł/szt.',
   cart_title:'Koszyk', cart_empty:'Koszyk pusty', cart_empty_sub:'Dodaj produkty z katalogu', positions:'Pozycji', discount:'Zniżka Smart Cena', total:'Razem', add_more:'Dodaj więcej', checkout:'Złóż zamówienie',
   upsell:(n,p,s)=>`Dodaj jeszcze <b>${n} szt.</b> → cena <b>${p} zł/szt.</b>, zaoszczędzisz <b>${s} zł</b>`,
-  order_title:'Złożenie zamówienia', your_order:'Twoje zamówienie:', saving:'Oszczędność Smart Cena', pay_section:'Metoda płatności', pay_cod:'Pobranie', cod_note:'Płacisz kurierowi lub przy odbiorze — teraz nic nie płacisz.', tr_cod:'Płatność przy odbiorze', mw_h:'Ostatni krok', mw_p:'Aby zamówienie zostało zrealizowane, koniecznie napisz do menedżera w Telegramie.', mw_nt:'Nie masz Telegrama? Pobierz go i napisz do menedżera.', mw_dl:'Pobierz Telegram', mw_close:'Zamknij', mw_step1:'Zrób <u>screenshota</u> tego ekranu', mw_step2:'Pobierz Telegram i zarejestruj się', mw_step3:'Potwierdź zamówienie u menedżera:', mw_step4:'Bez potwierdzenia zamówienie zostanie anulowane w ciągu 24 godzin', tr_ship:'Dostawa od 25 zł · Paczkomat, Żabka, kurier', tr_ret:'Zwrot i wymiana na stronie', trust1:'Dane widzi tylko menedżer', trust2:'Menedżer potwierdzi zamówienie w Telegramie', pay_crypto:'Kryptowaluta',
+  order_title:'Złożenie zamówienia', your_order:'Twoje zamówienie:', saving:'Oszczędność Smart Cena', pay_section:'Metoda płatności', pay_cod:'Pobranie', cod_note:'Płacisz kurierowi lub przy odbiorze — teraz nic nie płacisz.', tr_cod:'Płatność przy odbiorze', mw_h:'Ostatni krok', mw_p:'Aby zamówienie zostało zrealizowane, koniecznie napisz do menedżera w Telegramie.', mw_nt:'Nie masz Telegrama? Pobierz go i napisz do menedżera.', mw_dl:'Pobierz Telegram', mw_close:'Zamknij', mw_step1:'Zrób <u>screenshota</u> tego ekranu', mw_step2:'Pobierz Telegram i zarejestruj się', mw_step2wa:'Pobierz Telegram lub WhatsApp i zarejestruj się', mw_tg:'Potwierdź zamówienie w Telegramie', mw_wa:'Potwierdź zamówienie w WhatsApp', mw_step3:'Potwierdź zamówienie u menedżera w Telegramie:', mw_step4:'Bez potwierdzenia zamówienie zostanie anulowane w ciągu 24 godzin', tr_ship:'Dostawa od 25 zł · Paczkomat, Żabka, kurier', tr_ret:'Zwrot i wymiana na stronie', trust1:'Dane widzi tylko menedżer', trust2:'Menedżer potwierdzi zamówienie w Telegramie', pay_crypto:'Kryptowaluta',
   crypto_hint:'Po kliknięciu przycisku poniżej — napisz do menedżera, prześle dane do płatności i potwierdzi zamówienie.', recipient:'Dane odbiorcy', delivery_section:'Sposób dostawy',
   lbl_name:'Imię i Nazwisko *', lbl_phone:'Telefon *', phone_hint:'Numer polski w formacie +48 xxx xxx xxx', lbl_city:'Miasto *', lbl_kodpacz:'Kod paczkomatu (opcjonalnie)', paczkomat_hint:'Nie znasz kodu? Zostaw puste — menedżer pomoże wybrać paczkomat.',
   lbl_zabka:'Adres sklepu Żabka lub kod punktu *', zabka_hint:'Ulica i numer sklepu Żabka lub kod punktu InPost', lbl_zip:'Kod pocztowy *', lbl_street:'Ulica *', lbl_building:'Numer budynku *', lbl_flat:'Numer lokalu', lbl_flat_ph:'5 (opcjonalnie)',
   d_paczkomat:'Paczkomat', d_zabka:'Żabka', d_kurier:'Kurier', st1:'Koszyk', st2:'Dane', st3:'Menedżer', chosen:'Wybrano', ds_paczkomat:'Odbiór osobisty w Paczkomacie', ds_zabka:'Odbiór osobisty w sklepie Żabka', ds_kurier:'Dostawa pod same drzwi', delivery_cost:'Cena dostawy', total_to_pay:'Razem do zapłaty', confirm:'Potwierdź dane',
-  done_h:'Prawie gotowe!', done_cod:'Aby potwierdzić zamówienie, napisz do menedżera — sprawdzi wszystko i wyśle paczkę.', done_crypto:'Aby potwierdzić zamówienie i otrzymać dane do płatności, napisz do menedżera.', write_manager:'Napisz do menedżera', new_order:'Złóż nowe zamówienie',
+  done_h:'Prawie gotowe!', done_cod:'Aby potwierdzić zamówienie, napisz do menedżera — sprawdzi wszystko i wyśle paczkę.', done_crypto:'Aby potwierdzić zamówienie i otrzymać dane do płatności, napisz do menedżera.', write_manager:'Napisz do menedżera', write_wa:'Napisz na WhatsApp', new_order:'Złóż nowe zamówienie',
   pay:'Płatność', delivery:'Dostawa',
   fill_required:'Proszę wypełnić wszystkie wymagane pola (*)', fill_zabka:'Podaj adres sklepu Żabka lub kod punktu',
   stock_limit_partial:'Niestety, nie mamy już tyle tego smaku.', stock_limit_zero:'Ten smak został wyprzedany.', stock_checkout_error:n=>`Niestety, produktu "${n}" zabrakło w takiej ilości. Zmniejsz liczbę i spróbuj ponownie.`,
@@ -265,12 +269,12 @@ const T = {
   search:'Поиск по вкусам', sale:'Акция', out:'Нет в наличии', smart:'Smart Cena', pcs:'шт.', per_pcs:'zł/шт.',
   cart_title:'Корзина', cart_empty:'Корзина пуста', cart_empty_sub:'Добавьте товары из каталога', positions:'Позиций', discount:'Скидка Smart Cena', total:'Итого', add_more:'Добавить ещё', checkout:'Оформить заказ',
   upsell:(n,p,s)=>`Добавьте ещё <b>${n} шт.</b> → цена <b>${p} zł/шт.</b>, сэкономите <b>${s} zł</b>`,
-  order_title:'Оформление заказа', your_order:'Ваш заказ:', saving:'Экономия Smart Cena', pay_section:'Способ оплаты', pay_cod:'Оплата при получении', cod_note:'Платите курьеру или при получении — сейчас ничего платить не нужно.', tr_cod:'Оплата при получении', mw_h:'Последний шаг', mw_p:'Чтобы заказ был выполнен, обязательно напишите менеджеру в Telegram.', mw_nt:'Нет Telegram? Скачайте его и напишите менеджеру.', mw_dl:'Скачать Telegram', mw_close:'Закрыть', mw_step1:'Сделай <u>скриншот</u> этого экрана', mw_step2:'Скачай Telegram и зарегистрируйся', mw_step3:'Подтверди заказ у менеджера:', mw_step4:'Без подтверждения заказ будет аннулирован через 24 часа', tr_ship:'Доставка от 25 zł · Paczkomat, Żabka, курьер', tr_ret:'Возврат и обмен — правила на сайте', trust1:'Данные видит только менеджер', trust2:'Менеджер подтвердит заказ в Telegram', pay_crypto:'Криптовалюта',
+  order_title:'Оформление заказа', your_order:'Ваш заказ:', saving:'Экономия Smart Cena', pay_section:'Способ оплаты', pay_cod:'Оплата при получении', cod_note:'Платите курьеру или при получении — сейчас ничего платить не нужно.', tr_cod:'Оплата при получении', mw_h:'Последний шаг', mw_p:'Чтобы заказ был выполнен, обязательно напишите менеджеру в Telegram.', mw_nt:'Нет Telegram? Скачайте его и напишите менеджеру.', mw_dl:'Скачать Telegram', mw_close:'Закрыть', mw_step1:'Сделай <u>скриншот</u> этого экрана', mw_step2:'Скачай Telegram и зарегистрируйся', mw_step2wa:'Скачай Telegram или WhatsApp и зарегистрируйся', mw_tg:'Подтвердить заказ в Telegram', mw_wa:'Подтвердить заказ в WhatsApp', mw_step3:'Подтверди заказ у менеджера в Telegram:', mw_step4:'Без подтверждения заказ будет аннулирован через 24 часа', tr_ship:'Доставка от 25 zł · Paczkomat, Żabka, курьер', tr_ret:'Возврат и обмен — правила на сайте', trust1:'Данные видит только менеджер', trust2:'Менеджер подтвердит заказ в Telegram', pay_crypto:'Криптовалюта',
   crypto_hint:'После нажатия кнопки ниже напишите менеджеру — он пришлёт данные для оплаты и подтвердит заказ.', recipient:'Данные получателя', delivery_section:'Способ доставки',
   lbl_name:'Имя и фамилия *', lbl_phone:'Телефон *', phone_hint:'Польский номер в формате +48 xxx xxx xxx', lbl_city:'Город *', lbl_kodpacz:'Код пачкомата (необязательно)', paczkomat_hint:'Не знаете код? Оставьте пустым — менеджер поможет выбрать пачкомат.',
   lbl_zabka:'Адрес магазина Żabka или код пункта *', zabka_hint:'Улица и номер магазина Żabka или код пункта InPost', lbl_zip:'Почтовый индекс *', lbl_street:'Улица *', lbl_building:'Номер дома *', lbl_flat:'Номер квартиры', lbl_flat_ph:'5 (необязательно)',
   d_paczkomat:'Paczkomat', d_zabka:'Żabka', d_kurier:'Курьер', st1:'Корзина', st2:'Данные', st3:'Менеджер', chosen:'Выбрано', ds_paczkomat:'Самовывоз из Paczkomat', ds_zabka:'Самовывоз из магазина Żabka', ds_kurier:'Доставка прямо к двери', delivery_cost:'Стоимость доставки', total_to_pay:'Итого к оплате', confirm:'Подтвердить данные',
-  done_h:'Почти готово!', done_cod:'Чтобы подтвердить заказ, напишите менеджеру — он всё проверит и отправит посылку.', done_crypto:'Чтобы подтвердить заказ и получить данные для оплаты, напишите менеджеру.', write_manager:'Написать менеджеру', new_order:'Оформить новый заказ',
+  done_h:'Почти готово!', done_cod:'Чтобы подтвердить заказ, напишите менеджеру — он всё проверит и отправит посылку.', done_crypto:'Чтобы подтвердить заказ и получить данные для оплаты, напишите менеджеру.', write_manager:'Написать менеджеру', write_wa:'Написать в WhatsApp', new_order:'Оформить новый заказ',
   pay:'Оплата', delivery:'Доставка',
   fill_required:'Пожалуйста, заполните все обязательные поля (*)', fill_zabka:'Укажите адрес магазина Żabka или код пункта',
   stock_limit_partial:'Больше этого вкуса, к сожалению, нет в наличии.', stock_limit_zero:'Этот вкус временно закончился.', stock_checkout_error:n=>`К сожалению, товара "${n}" уже не хватает в нужном количестве. Уменьшите количество и попробуйте снова.`,
@@ -838,12 +842,16 @@ function flavorsInOrder(m) {
 }
 const stockOf = key => { const sku = SKU_MAP[key]; return sku && (sku in stockCache) ? stockCache[sku] : null; };
 function nameOf(sku) { const it = Object.values(cart).find(i => SKU_MAP[i.key] === sku); return it ? `${it.modelName} ${it.flavor}` : sku; }
+let orderRef = '';
+const newRef = () => 'o' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+// клиент выбрал, где писать менеджеру: меняем заголовок заказа у менеджера на «z Telegrama» / «z WhatsAppa»
+function orderChannel(ch) { if (!orderRef) return; try { fetch(`${PROXY_URL}/order-channel`, { method:'POST', keepalive:true, headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ref: orderRef, channel: ch }) }).catch(() => {}); } catch(e) {} }
 async function createOrder() {
   const T_ = pricingQty();
   const products = Object.values(cart).filter(i => SKU_MAP[i.key]).map(i => ({ name:`${i.modelName} ${i.flavor}`, sku:SKU_MAP[i.key], quantity:i.qty, price:unitPrice(i,T_) }));
   if (!products.length) return { ok: true };
   try {
-    const r = await fetch(`${PROXY_URL}/order`, { method:'POST', keepalive: true, headers:{'Content-Type':'application/json'}, body: JSON.stringify({ buyer: pending.buyer, shipping: pending.shipping, comment: pending.msg || '', products, campaign: getCampaign(), uid: getUid() }) });
+    const r = await fetch(`${PROXY_URL}/order`, { method:'POST', keepalive: true, headers:{'Content-Type':'application/json'}, body: JSON.stringify({ buyer: pending.buyer, shipping: pending.shipping, comment: pending.msg || '', products, campaign: getCampaign(), uid: getUid(), ref: orderRef }) });
     const d = await r.json();
     if (!r.ok) return { ok:false, stockSku: d.error === 'insufficient_stock' ? d.sku : null, message: t('stock_order_failed') };
     return { ok: true };
@@ -851,7 +859,8 @@ async function createOrder() {
 }
 // ---------- статистика ----------
 function readCampaign() { try { const q = new URLSearchParams(location.search); const p = q.get('c') || q.get('utm_campaign') || q.get('campaign') || ''; return /^[A-Za-z0-9_-]{1,64}$/.test(p) ? p : ''; } catch(e) { return ''; } }
-function tgAppUrl() { if (!BOT_USERNAME) return ''; const c = getCampaign(); return `https://t.me/${BOT_USERNAME}/app` + (c && c !== 'direct' && c !== 'mailing' ? '?startapp=' + encodeURIComponent(c) : ''); }
+// ведём в чат с ботом (кнопка Start = разрешение писать); бот сам откроет мини-приложение и передаст метку кампании
+function tgAppUrl() { if (!BOT_USERNAME) return ''; const c = String(getCampaign() || '').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64); return `https://t.me/${BOT_USERNAME}` + (c && c !== 'direct' && c !== 'mailing' ? '?start=' + c : ''); }
 const SESSION_CAMPAIGN = readCampaign(), FROM_MAILING = SESSION_CAMPAIGN === 'mailing';
 if (SESSION_CAMPAIGN && !FROM_MAILING) { try { localStorage.setItem('sh_campaign', SESSION_CAMPAIGN + '|' + Date.now()); } catch(e) {} }
 function getCampaign() {
@@ -870,7 +879,7 @@ function track(event, extra) {
   try { fetch(`${PROXY_URL}/track`, { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body: JSON.stringify({ event, campaign: getCampaign(), uid: getUid(), meta: JSON.stringify(Object.assign({ src:'site' }, extra || {})).slice(0,300) }), keepalive:true }).catch(()=>{}); } catch(e) {}
 }
 // ---------- иконки ----------
-const IC = {truck:'<path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5" /> <path d="M3 9l4 0" />',cash:'<path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M3 8a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -8" /> <path d="M18 12h.01" /> <path d="M6 12h.01" />',percent:'<path d="M16 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M6 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M6 18l12 -12" />',cart:'<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>',wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>',truck:'<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',swap:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',tg:'<path transform="translate(-.6 .5)" d="M21 4 3 11l6 2 2 6 3-4 5 4z"/>',user:'<path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',minus:'<path d="M6 12h12"/>',plus:'<path d="M12 6v12M6 12h12"/>',search:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4-4"/>',check:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 6l-6 6 6 6"/>'};
+const IC = {wa:'<path d="M3 21l1.65-4.9A9 9 0 1 1 8 19.4z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.3-1.3-2-1-.9.7a4 4 0 0 1-1.8-1.8l.7-.9-1-2z"/>',truck:'<path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5" /> <path d="M3 9l4 0" />',cash:'<path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M3 8a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -8" /> <path d="M18 12h.01" /> <path d="M6 12h.01" />',percent:'<path d="M16 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M6 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M6 18l12 -12" />',cart:'<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>',wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>',truck:'<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',swap:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',tg:'<path transform="translate(-.6 .5)" d="M21 4 3 11l6 2 2 6 3-4 5 4z"/>',user:'<path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',minus:'<path d="M6 12h12"/>',plus:'<path d="M12 6v12M6 12h12"/>',search:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4-4"/>',check:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 6l-6 6 6 6"/>'};
 const ico = (k, st='') => `<svg viewBox="0 0 24 24" ${st?`style="${st}"`:''}>${IC[k]}</svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imgTag = (src, alt='') => `<img src="${src}" alt="${esc(alt)}" loading="lazy" onerror="this.style.visibility='hidden'">`;
@@ -990,7 +999,7 @@ function donePage() {
   if (!pending) return cartPage();
   return `<div class="wrap pg">${stepsBar(3)}${back('#/')}<div class="center"><img class="dmas" src="images/mascot.webp" alt="" onerror="this.outerHTML='<div class=ok></div>'"><h1>${t('done_h')}</h1><p>${pending.pay==='crypto'?t('done_crypto'):t('done_cod')}</p>
   <div class="sum flat"><div class="l"><span>${t('pay')}</span><b>${pending.pay==='crypto'?t('pay_crypto'):t('pay_cod')}</b></div>${pending.deliveryLabel?`<div class="l"><span>${t('delivery')}</span><b>${esc(pending.deliveryLabel)}</b></div>`:''}<div class="tot"><span>${t('total_to_pay')}</span><span>${fmt(pending.total)}</span></div></div>
-  <a class="btn big wide" id="mgr-link" href="${pending.link}" data-act="send">${ico('tg')} ${t('write_manager')}</a><a class="btn ghost wide" data-act="neworder" role="button" tabindex="0" style="margin-top:10px">${t('new_order')}</a></div></div>`;
+  <a class="btn big wide" id="mgr-link" href="${pending.link}" data-act="send">${ico('tg')} ${t('write_manager')}</a>${pending.wa ? `<a class="btn big wide" id="wa-link" href="${esc(pending.wa)}" target="_blank" rel="noopener" data-act="sendwa" style="margin-top:10px;background:#25D366;color:#fff">${ico('wa')} ${t('write_wa')}</a>` : ''}<a class="btn ghost wide" data-act="neworder" role="button" tabindex="0" style="margin-top:10px">${t('new_order')}</a></div></div>`;
 }
 function infoBlock(cur) {
   const on = k => cur === k ? ' class="on"' : '';
@@ -1124,7 +1133,7 @@ function onRoute() {
 // ---------- модалка ----------
 function showTgConfirm(href) { const m = document.getElementById('modal'); m.innerHTML = `<div class="dlg card"><p style="color:var(--text);margin:6px 0 18px;font-size:17px;font-weight:600">${t('tg_q')}</p><a class="btn p lg" href="${esc(href)}" target="_blank" rel="noopener" data-act="tgyes" style="width:100%">${t('tg_yes')}</a><a class="btn ghost lg" data-act="mclose" role="button" tabindex="0" style="width:100%;margin-top:10px">${t('tg_no')}</a></div>`; m.className = 'ov'; }
 function showModal(msg) { const m = document.getElementById('modal'); m.innerHTML = `<div class="dlg card"><p style="color:var(--text);margin:6px 0 18px;font-size:16px">${msg}</p><a class="btn p lg" data-act="mclose">${t('ok')}</a></div>`; m.className = 'ov'; }
-function showMgrWarn(href) { const m = document.getElementById('modal'); const step = (n,txt,warn) => `<div style="display:flex;gap:12px;align-items:flex-start;text-align:left"><div style="flex:none;width:30px;height:30px;border-radius:50%;background:${warn ? '#d64545' : 'var(--mt)'};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px">${n}</div><div style="padding-top:4px;font-size:14.5px;line-height:1.4;text-align:left;${warn ? 'color:#d64545;font-weight:600' : ''}">${txt}</div></div>`; const div = `<div style="margin-left:14px;width:2px;height:18px;background:var(--line)"></div>`; m.innerHTML = `<div class="dlg card" style="position:relative"><div data-act="mclose" role="button" tabindex="0" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--mut);cursor:pointer">&times;</div><h3 style="margin:4px 0 16px;font-size:20px;text-align:center">${t('mw_h')}</h3><div style="display:flex;flex-direction:column;gap:0">${step(1, t('mw_step1'))}${div}${step(2, t('mw_step2'))}${div}${step(3, `${t('mw_step3')} <b>@${esc(MANAGER_USERNAME)}</b>`)}${div}${step(4, t('mw_step4'), true)}</div><a class="btn big wide" href="${esc(href)}" target="_blank" rel="noopener" data-act="mwgo" style="margin-top:20px">${t('write_manager')}</a><a class="btn ghost wide" href="https://telegram.org/apps" target="_blank" rel="noopener" style="margin-top:10px">${t('mw_dl')}</a></div>`; m.className = 'ov'; }
+function showMgrWarn(href, waHref) { const m = document.getElementById('modal'); const step = (n,txt,warn) => `<div style="display:flex;gap:12px;align-items:flex-start;text-align:left"><div style="flex:none;width:30px;height:30px;border-radius:50%;background:${warn ? '#d64545' : 'var(--mt)'};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px">${n}</div><div style="padding-top:4px;font-size:14.5px;line-height:1.4;text-align:left;${warn ? 'color:#d64545;font-weight:600' : ''}">${txt}</div></div>`; const div = `<div style="margin-left:14px;width:2px;height:18px;background:var(--line)"></div>`; m.innerHTML = `<div class="dlg card" style="position:relative"><div data-act="mclose" role="button" tabindex="0" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--mut);cursor:pointer">&times;</div><h3 style="margin:4px 0 16px;font-size:20px;text-align:center">${t('mw_h')}</h3><div style="display:flex;flex-direction:column;gap:0">${step(1, t('mw_step1'))}${div}${step(2, t(waHref ? 'mw_step2wa' : 'mw_step2'))}${div}${step(3, `${t('mw_step3')} <b>@${esc(MANAGER_USERNAME)}</b>`)}</div><a class="btn big wide" href="${esc(href)}" target="_blank" rel="noopener" data-act="mwgo" style="margin-top:20px;background:#229ED9;color:#fff;font-size:13px;padding:0 10px;gap:6px;white-space:nowrap">${ico('tg')} ${t('mw_tg')}</a>${waHref ? `<a class="btn big wide" href="${esc(waHref)}" target="_blank" rel="noopener" data-act="mwgowa" style="margin-top:10px;background:#25D366;color:#fff;font-size:13px;padding:0 10px;gap:6px;white-space:nowrap">${ico('wa')} ${t('mw_wa')}</a>` : ''}</div>`; m.className = 'ov'; }
 const closeModal = () => { document.getElementById('modal').className = 'ov hidden'; };
 // ---------- возраст и язык ----------
 function showGate() {
@@ -1180,11 +1189,13 @@ async function confirmOrder() {
   const btn = document.querySelector('[data-act="confirm"]'); if (btn) btn.style.opacity = .6;
   // отдельную проверку остатков здесь не делаем: воркер проверяет их при создании заказа (это вдвое быстрее)
   pending = { buyer, shipping, msg, pay: payMethod, sum: total, total: total + dc, deliveryLabel, link: `https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(payMethod === 'crypto' ? `${T.pl.msg_greeting} (kryptowaluta)` : `${T.pl.msg_greeting} na imię ${buyer.full_name}`)}` };
+  pending.wa = waLink(payMethod === 'crypto' ? `${T.pl.msg_greeting} (kryptowaluta)` : `${T.pl.msg_greeting} na imię ${buyer.full_name}`);
   // заказ создаём сразу (KeyCRM + копия менеджеру в Telegram). Клиент не ждёт: экран «Prawie gotowe» открывается мгновенно,
   // а заказ создаётся в фоне. Если не получилось (например, товар закончился) — возвращаем в оформление с сообщением.
   if (!(orderCreated && lastSig === msg)) {
     if (busy) return; busy = true;
     const backup = JSON.parse(JSON.stringify(cart));
+    orderRef = newRef();
     const bg = createOrder(); // товары из корзины читаются сразу при вызове
     orderCreated = true; lastSig = msg; submitTracked = false;
     cart = {}; saveCart();
@@ -1197,11 +1208,11 @@ async function confirmOrder() {
   }
   if (btn) btn.style.opacity = 1;
   go('#/done');
-  showMgrWarn(pending.link);
+  showMgrWarn(pending.link, pending.wa);
 }
 function sendToManager(ev) {
   // заказ уже создан при подтверждении; здесь только статистика (в дашборд идёт именно нажатие «Napisz do menedżera»)
-  track('manager_click', { from: 'order' });
+  track('manager_click', { from: 'order' }); orderChannel('tg');
 }
 // автопрокрутка отзывов: раз в 5 секунд на одну карточку, по кругу; паузится, если пользователь трогает ленту
 let _revPause = 0;
@@ -1237,9 +1248,11 @@ document.addEventListener('click', ev => {
   else if (a === 'deliv') { saveForm(); delivery = el.dataset.v; renderPage(); track('form_delivery', { v: delivery }); }
   else if (a === 'confirm') confirmOrder();
   else if (a === 'send') sendToManager(ev);
+  else if (a === 'sendwa') { track('manager_click', { from: 'wa' }); orderChannel('wa'); }
   else if (a === 'neworder') { cart = {}; saveCart(); pending = null; orderCreated = false; lastSig = ''; submitTracked = false; Object.keys(form).forEach(k => delete form[k]); go('#/'); }
   else if (a === 'mclose') closeModal();
-  else if (a === 'mwgo') { track('manager_click', { from: 'order_modal' }); closeModal(); }
+  else if (a === 'mwgo') { track('manager_click', { from: 'order_modal' }); orderChannel('tg'); closeModal(); }
+  else if (a === 'mwgowa') { track('manager_click', { from: 'wa_modal' }); orderChannel('wa'); closeModal(); }
   else if (a === 'mgr') track('manager_click', { src: 'site' });
   else if (a === 'tgapp') { ev.preventDefault(); document.getElementById('mmenu')?.classList.remove('open'); showTgConfirm(el.getAttribute('href')); }
   else if (a === 'tgyes') { track('tgapp_click', { src: 'site' }); closeModal(); }
